@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خلية المحتوى</title>
+<meta name="claude:search" content="لوحة تفاعلية تجريبية بالعربية لفريق وكلاء صناعة محتوى على شكل خلية سداسية. يمكن لمس أي وكيل لرؤية مهمته، وتصفية الأقسام، وتكبير المشهد. النشاط محاكاة.">
+<style>
+:root{--bg:#04201f;--panel:#0a3331;--line:#1f6b62;--gold:#e8c378;--text:#f2efe4;--mute:#9bbdb4}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 50% 35%,#0d453f,var(--bg) 70%);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;padding:14px 12px 24px}
+h1{font-size:20px;color:var(--gold)} .note{font-size:12px;color:var(--mute);margin:2px 0 10px}
+h2{font-size:14px;margin:8px 0 6px;color:var(--mute)}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:#1b1305;border-color:var(--gold)}
+#lib{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.card{flex:0 0 92px;height:132px;border-radius:12px;border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+.card b{font-size:13px;line-height:1.5}.card small{color:var(--gold);font-size:11px}
+#stage{overflow:auto;margin:6px 0;border:1px solid var(--line);border-radius:18px;background:#031a1988;max-height:70vh}
+svg{display:block;width:100%;margin:auto}
+text{fill:var(--text);text-anchor:middle;font-family:system-ui,sans-serif;direction:rtl}
+.agent{cursor:pointer}.agent .body{animation:bob 2.6s ease-in-out infinite}
+.dim{opacity:.18}
+.flow{stroke:var(--gold);stroke-width:2;fill:none;stroke-dasharray:4 12;animation:flow 1.4s linear infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+#info{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px;min-height:66px}
+#info b{color:var(--gold)}
+nav,.zoom{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>خلية المحتوى</h1>
+<p class="note">نموذج تجريبي: نشاط الوكلاء محاكاة، ولا ينشر شيئاً.</p>
+<h2>المكتبة</h2>
+<div id="lib"></div>
+<nav id="nav"></nav>
+<div id="stage"><svg id="map" viewBox="0 0 600 860" role="img" aria-label="خريطة فريق الوكلاء"></svg></div>
+<div class="zoom"><button id="in">تكبير +</button><button id="out">تصغير −</button><button id="reset">إعادة</button></div>
+<div id="info" aria-live="polite">المس أي وكيل لتعرف شو عم يعمل.</div>
+<script>
+const $=id=>document.getElementById(id);
+[['أذكار الصباح','#14584f'],['آية وتدبر','#3b2f63'],['دعاء الليل','#1d2f5c'],['سنن يوم الجمعة','#5c3b1d'],['تسبيح','#4f1f3a'],['قصة قصيرة','#1f4f2c']]
+.forEach(([t,c],i)=>$('lib').insertAdjacentHTML('beforeend',`<div class="card" style="background:linear-gradient(160deg,${c},#04201f)"><small>ريلز ${i+1}</small><b>${t}</b><small>مثال</small></div>`));
+const teams=[
+ {n:'البحث',x:160,y:130,c:'#4fd1c5',a:[['راصد المواضيع','يجمع مواضيع مناسبة للأسبوع'],['محلل الجمهور','يقرأ أسئلة المتابعين'],['مدقق المصادر','يتأكد من السورة ورقم الحديث']]},
+ {n:'الكتابة',x:440,y:130,c:'#e8c378',a:[['كاتب الافتتاحية','يقترح أول ثلاث ثوانٍ'],['كاتب النص','يرتب المشاهد'],['المراجع اللغوي','يراجع التشكيل والإملاء']]},
+ {n:'الاستوديو',x:160,y:650,c:'#f28b82',a:[['المصمم','يجهز الخلفية والخط'],['المونتير','يضبط التوقيت والانتقالات'],['مهندس الصوت','يوازن الصوت المرخص']]},
+ {n:'النشر',x:440,y:650,c:'#9fb4ff',a:[['المجدول','يختار وقت النشر'],['كاتب الوصف','يكتب الوصف والوسوم'],['متابع التعليقات','يلخص الردود المهمة']]}];
+const hex=(x,y,r)=>[...Array(6)].map((_,i)=>[x+r*Math.cos(i*Math.PI/3),y+r*.92*Math.sin(i*Math.PI/3)].join()).join(' ');
+let s='';
+teams.forEach(t=>s+=`<path class="flow" d="M300 390 Q${t.x} 390 ${t.x} ${t.y}"/>`);
+teams.forEach((t,k)=>{s+=`<g class="team" data-k="${k}"><polygon points="${hex(t.x,t.y+14,138)}" fill="#021312"/><polygon points="${hex(t.x,t.y,138)}" fill="#0a3331" stroke="${t.c}" stroke-width="2"/><text x="${t.x}" y="${t.y-78}" font-size="24" font-weight="700" style="fill:${t.c}">${t.n}</text>`;
+ [[-68,-22],[68,-22],[0,54]].forEach(([dx,dy],i)=>{const x=t.x+dx,y=t.y+dy;s+=`<g class="agent" tabindex="0" role="button" data-k="${k}" data-i="${i}" transform="translate(${x} ${y})"><ellipse cy="26" rx="28" ry="7" fill="#0006"/><g class="body" style="animation-delay:-${(k+i)*.4}s"><path d="M-20 24V-2a20 22 0 0 1 40 0v26q-10-8-20 0q-10-8-20 0Z" fill="${t.c}"/><rect x="-13" y="-10" width="26" height="14" rx="7" fill="#04201f"/><circle cx="-5" cy="-3" r="2.6" fill="#fff"/><circle cx="5" cy="-3" r="2.6" fill="#fff"/></g><text y="47" font-size="15">${t.a[i][0]}</text></g>`});
+ s+='</g>'});
+s+=`<polygon points="${hex(300,390,92)}" fill="#123f39" stroke="#e8c378" stroke-width="3"/><text x="300" y="382" font-size="26" font-weight="700">العقل</text><text x="300" y="412" font-size="15">دليل أسلوبك</text>`;
+$('map').innerHTML=s;
+const pick=g=>{const t=teams[g.dataset.k],a=t.a[g.dataset.i];$('info').innerHTML=`<b>${a[0]}</b> · قسم ${t.n}<br>${a[1]}`};
+document.querySelectorAll('.agent').forEach(g=>{g.onclick=()=>pick(g);g.onkeydown=e=>{if(e.key==='Enter')pick(g)}});
+['الكل',...teams.map(t=>t.n)].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',!i);
+ b.onclick=()=>{[...$('nav').children].forEach(c=>c.setAttribute('aria-pressed',c===b));document.querySelectorAll('.team').forEach(g=>g.classList.toggle('dim',i>0&&+g.dataset.k!==i-1))};$('nav').append(b)});
+let z=1;const zoom=v=>{z=Math.min(2.5,Math.max(1,v));$('map').style.width=z*100+'%'};
+$('in').onclick=()=>zoom(z+.3);$('out').onclick=()=>zoom(z-.3);$('reset').onclick=()=>zoom(1);
+</script>
+</body>
+</html>
